@@ -12,10 +12,18 @@ export type TabParamList = {
   Settings: undefined
 }
 
+// ─── Onboarding Stack ─────────────────────────────────────────────────────────
+
+export type OnboardingStackParamList = {
+  Welcome: undefined
+  ValuesQuiz: undefined
+  FirstHabitSetup: undefined
+}
+
 // ─── Root Stack ───────────────────────────────────────────────────────────────
 
 export type RootStackParamList = {
-  Onboarding: undefined
+  Onboarding: NavigatorScreenParams<OnboardingStackParamList>
   Main: NavigatorScreenParams<TabParamList>
   // Journal stack
   NewJournalEntry: { promptId?: string }
@@ -31,6 +39,12 @@ export type RootStackScreenProps<T extends keyof RootStackParamList> = NativeSta
   RootStackParamList,
   T
 >
+
+export type OnboardingStackScreenProps<T extends keyof OnboardingStackParamList> =
+  CompositeScreenProps<
+    NativeStackScreenProps<OnboardingStackParamList, T>,
+    NativeStackScreenProps<RootStackParamList>
+  >
 
 export type TabScreenProps<T extends keyof TabParamList> = CompositeScreenProps<
   BottomTabScreenProps<TabParamList, T>,

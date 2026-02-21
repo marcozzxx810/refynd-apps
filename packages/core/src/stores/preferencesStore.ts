@@ -1,7 +1,25 @@
 import { create } from 'zustand'
+import { createJSONStorage, persist } from 'zustand/middleware'
 
 import { Theme } from '../types/models'
 import type { UserPreferences } from '../types/models'
+
+// ─── Storage adapter interface (injected by the app layer) ────────────────────
+
+export type StorageAdapter = {
+  getItem: (key: string) => string | null | Promise<string | null>
+  setItem: (key: string, value: string) => void | Promise<void>
+  removeItem: (key: string) => void | Promise<void>
+}
+
+let _storage: StorageAdapter | null = null
+
+/** Call once at app startup (before any store access) to wire up MMKV or another adapter. */
+export function initPreferencesStorage(adapter: StorageAdapter): void {
+  _storage = adapter
+}
+
+// ─── Default state ────────────────────────────────────────────────────────────
 
 const DEFAULT_PREFERENCES: UserPreferences = {
   onboardingComplete: false,
@@ -9,6 +27,8 @@ const DEFAULT_PREFERENCES: UserPreferences = {
   selectedValues: [],
   notificationTime: undefined,
 }
+
+// ─── Store ────────────────────────────────────────────────────────────────────
 
 type PreferencesStore = {
   preferences: UserPreferences
@@ -19,28 +39,46 @@ type PreferencesStore = {
   resetPreferences: () => void
 }
 
-export const usePreferencesStore = create<PreferencesStore>()((set) => ({
-  preferences: DEFAULT_PREFERENCES,
+export const usePreferencesStore = create<PreferencesStore>()(
+  persist(
+    (set) => ({
+      preferences: DEFAULT_PREFERENCES,
 
-  setOnboardingComplete: (complete) =>
-    set((state) => ({
-      preferences: { ...state.preferences, onboardingComplete: complete },
-    })),
+      setOnboardingComplete: (complete) =>
+        set((state) => ({
+          preferences: { ...state.preferences, onboardingComplete: complete },
+        })),
 
-  setTheme: (theme) =>
-    set((state) => ({
-      preferences: { ...state.preferences, theme },
-    })),
+      setTheme: (theme) =>
+        set((state) => ({
+          preferences: { ...state.preferences, theme },
+        })),
 
-  setSelectedValues: (values) =>
-    set((state) => ({
-      preferences: { ...state.preferences, selectedValues: values },
-    })),
+      setSelectedValues: (values) =>
+        set((state) => ({
+          preferences: { ...state.preferences, selectedValues: values },
+        })),
 
-  setNotificationTime: (time) =>
-    set((state) => ({
-      preferences: { ...state.preferences, notificationTime: time },
-    })),
+      setNotificationTime: (time) =>
+        set((state) => ({
+          preferences: { ...state.preferences, notificationTime: time },
+        })),
 
-  resetPreferences: () => set({ preferences: DEFAULT_PREFERENCES }),
-}))
+      resetPreferences: () => set({ preferences: DEFAULT_PREFERENCES }),
+    }),
+    {
+      name: 'refynd-preferences',
+      storage: createJSONStorage(() => {
+        if (!_storage) {
+          // Fallback to no-op during tests / before init
+          return {
+            getItem: () => null,
+            setItem: () => {},
+            removeItem: () => {},
+          }
+        }
+        return _storage
+      }),
+    },
+  ),
+)
