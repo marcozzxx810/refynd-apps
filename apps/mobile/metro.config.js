@@ -19,4 +19,21 @@ config.resolver.nodeModulesPaths = [
 // 3. Block stale global node_modules from leaking into Metro resolution
 config.resolver.blockList = /\/Users\/marcozzxx810\/node_modules\/.*/
 
+// 4. Force react-native-gesture-handler to resolve from compiled lib (not src/)
+//    to avoid @expo/metro-config importExportLiveBindings TSQualifiedName crash
+const gestureHandlerPkg = path.dirname(require.resolve('react-native-gesture-handler/package.json'))
+const originalResolveRequest = config.resolver.resolveRequest
+config.resolver.resolveRequest = (context, moduleName, platform) => {
+  if (moduleName === 'react-native-gesture-handler') {
+    return {
+      filePath: path.join(gestureHandlerPkg, 'lib/module/index.js'),
+      type: 'sourceFile',
+    }
+  }
+  if (originalResolveRequest) {
+    return originalResolveRequest(context, moduleName, platform)
+  }
+  return context.resolveRequest(context, moduleName, platform)
+}
+
 module.exports = withNativeWind(config, { input: './src/global.css' })
