@@ -1,17 +1,24 @@
 import './global.css'
 
+import AsyncStorage from '@react-native-async-storage/async-storage'
 import { NavigationContainer } from '@react-navigation/native'
+import { initPreferencesStorage } from '@refynd/core'
 import { StatusBar } from 'expo-status-bar'
-import { Text, View } from 'react-native'
+import React from 'react'
+
+import { RootNavigator } from './src/navigation/RootNavigator'
+
+initPreferencesStorage({
+  getItem: (key) => AsyncStorage.getItem(key),
+  setItem: (key, value) => AsyncStorage.setItem(key, value),
+  removeItem: (key) => AsyncStorage.removeItem(key),
+})
 
 export default function App(): React.JSX.Element {
   return (
     <NavigationContainer>
-      <View className="flex-1 items-center justify-center bg-background">
-        <Text className="text-text-primary text-xl font-bold">Refynd</Text>
-        <Text className="text-text-secondary mt-2 text-sm">Ready</Text>
-        <StatusBar style="auto" />
-      </View>
+      <StatusBar style="auto" />
+      <RootNavigator />
     </NavigationContainer>
   )
 }
