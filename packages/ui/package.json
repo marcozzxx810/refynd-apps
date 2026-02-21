@@ -1,0 +1,21 @@
+{
+  "name": "@refynd/ui",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Shared design tokens: Dusk palette, spacing, typography scale",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./tokens": "./src/tokens/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src --ext .ts",
+    "clean": "rm -rf dist"
+  },
+  "devDependencies": {
+    "@refynd/config": "workspace:*",
+    "typescript": "^5.6.3"
+  }
+}
