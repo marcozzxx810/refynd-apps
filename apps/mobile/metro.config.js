@@ -17,9 +17,6 @@ config.resolver.nodeModulesPaths = [
 ]
 
 // 3. Block stale global node_modules from leaking into Metro resolution
-const { exclusionList } = require('metro-config')
-config.resolver.blockList = exclusionList([
-  /\/Users\/marcozzxx810\/node_modules\/.*/,
-])
+config.resolver.blockList = /\/Users\/marcozzxx810\/node_modules\/.*/
 
 module.exports = withNativeWind(config, { input: './src/global.css' })
