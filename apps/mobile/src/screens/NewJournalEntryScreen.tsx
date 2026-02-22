@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-native'
+import { ActivityIndicator, Pressable, Text, TextInput, useColorScheme, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { useMoodStore } from '@refynd/core'
@@ -18,6 +18,8 @@ function todayStr(): string {
 
 export function NewJournalEntryScreen({ navigation }: Props): React.JSX.Element {
   const database = useDatabase()
+  const colorScheme = useColorScheme()
+  const isDark = colorScheme === 'dark'
   const [title, setTitle] = useState('')
   const [body, setBody] = useState('')
   const [saving, setSaving] = useState(false)
@@ -75,15 +77,17 @@ export function NewJournalEntryScreen({ navigation }: Props): React.JSX.Element 
   }
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-bg">
+    <SafeAreaView edges={['top']} className="flex-1 bg-bg dark:bg-dark-bg">
       {/* Header bar */}
-      <View className="flex-row items-center justify-between border-b border-surface px-4 py-3">
+      <View className="flex-row items-center justify-between border-b border-surface dark:border-dark-border px-4 py-3">
         <Pressable className="active:opacity-70" onPress={() => navigation.goBack()}>
-          <Text className="text-base text-secondary">Cancel</Text>
+          <Text className="text-base text-secondary dark:text-dark-text-secondary">Cancel</Text>
         </Pressable>
-        <Text className="text-base font-semibold text-text-primary">New Entry</Text>
+        <Text className="text-base font-semibold text-text-primary dark:text-dark-text-primary">
+          New Entry
+        </Text>
         {saving ? (
-          <ActivityIndicator size="small" color="#5B4FCF" />
+          <ActivityIndicator size="small" color={isDark ? '#A89AE8' : '#5B4FCF'} />
         ) : (
           <Pressable className="active:opacity-70" onPress={handleSave}>
             <Text className="text-base font-semibold text-primary">Save</Text>
@@ -92,16 +96,18 @@ export function NewJournalEntryScreen({ navigation }: Props): React.JSX.Element 
       </View>
 
       {/* Mood picker for this entry */}
-      <View className="mx-4 mt-4 rounded-2xl bg-surface px-4 pb-3 pt-3">
-        <Text className="mb-2 text-xs font-semibold text-text-secondary">How are you feeling?</Text>
+      <View className="mx-4 mt-4 rounded-2xl bg-surface dark:bg-dark-surface px-4 pb-3 pt-3">
+        <Text className="mb-2 text-xs font-semibold text-text-secondary dark:text-dark-text-secondary">
+          How are you feeling?
+        </Text>
         <MoodPicker selected={mood} onSelect={handleMoodSelect} />
       </View>
 
       {/* Title input */}
       <TextInput
-        className="mx-4 mt-4 text-xl font-semibold text-text-primary"
+        className="mx-4 mt-4 text-xl font-semibold text-text-primary dark:text-dark-text-primary"
         placeholder="Title"
-        placeholderTextColor="#807A99"
+        placeholderTextColor={isDark ? '#6B6980' : '#807A99'}
         value={title}
         onChangeText={setTitle}
         returnKeyType="next"
@@ -110,9 +116,9 @@ export function NewJournalEntryScreen({ navigation }: Props): React.JSX.Element 
 
       {/* Body input */}
       <TextInput
-        className="mx-4 mt-3 flex-1 text-base text-text-primary"
+        className="mx-4 mt-3 flex-1 text-base text-text-primary dark:text-dark-text-primary"
         placeholder="Write your thoughts..."
-        placeholderTextColor="#807A99"
+        placeholderTextColor={isDark ? '#6B6980' : '#807A99'}
         value={body}
         onChangeText={setBody}
         multiline

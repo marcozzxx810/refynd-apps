@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react'
-import { FlatList, Pressable, Text, View } from 'react-native'
+import { FlatList, Pressable, Text, useColorScheme, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import type { MoodValue } from '@refynd/core'
@@ -47,6 +47,10 @@ type MoodStripProps = {
 }
 
 function MoodStrip({ moodByDate }: MoodStripProps): React.JSX.Element {
+  const isDark = useColorScheme() === 'dark'
+  const emptyBg = isDark ? '#26253A' : '#EDEAF5'
+  const emptyDotColor = isDark ? '#4A4860' : '#C4BFD9'
+
   const days = useMemo(() => {
     const result: Array<{ dateStr: string; label: string; mood: MoodValue | null }> = []
     const today = new Date()
@@ -78,7 +82,7 @@ function MoodStrip({ moodByDate }: MoodStripProps): React.JSX.Element {
         <View
           className="h-9 w-9 items-center justify-center rounded-full"
           style={{
-            backgroundColor: color != null ? color + '33' : '#EDEAF5',
+            backgroundColor: color != null ? color + '33' : emptyBg,
             borderWidth: isToday ? 2 : 0,
             borderColor: isToday ? '#5B4FCF' : 'transparent',
           }}
@@ -86,14 +90,14 @@ function MoodStrip({ moodByDate }: MoodStripProps): React.JSX.Element {
           {emoji != null ? (
             <Text style={{ fontSize: 16 }}>{emoji}</Text>
           ) : (
-            <View className="h-2 w-2 rounded-full" style={{ backgroundColor: '#C4BFD9' }} />
+            <View className="h-2 w-2 rounded-full" style={{ backgroundColor: emptyDotColor }} />
           )}
         </View>
         {/* Day label */}
         <Text
           className="mt-1 text-xs"
           style={{
-            color: isToday ? '#5B4FCF' : '#807A99',
+            color: isToday ? '#5B4FCF' : isDark ? '#9896A8' : '#807A99',
             fontWeight: isToday ? '700' : '400',
           }}
         >
@@ -104,11 +108,13 @@ function MoodStrip({ moodByDate }: MoodStripProps): React.JSX.Element {
   }
 
   return (
-    <View className="mx-4 mb-3 rounded-2xl bg-surface px-4 pb-4 pt-3">
-      <Text className="mb-3 text-sm font-semibold text-text-primary">Last 14 days</Text>
+    <View className="mx-4 mb-3 rounded-2xl bg-surface px-4 pb-4 pt-3 dark:bg-dark-surface">
+      <Text className="mb-3 text-sm font-semibold text-text-primary dark:text-dark-text-primary">
+        Last 14 days
+      </Text>
       <View className="flex-row justify-between">{row1.map(renderDay)}</View>
       <View className="mt-2 flex-row justify-between">{row2.map(renderDay)}</View>
-      <Text className="mt-2 text-xs text-text-secondary">
+      <Text className="mt-2 text-xs text-text-secondary dark:text-dark-text-secondary">
         Mood is logged when you write an entry
       </Text>
     </View>
@@ -123,6 +129,8 @@ type EntryRowProps = {
 }
 
 function EntryRow({ entry, onPress }: EntryRowProps): React.JSX.Element {
+  const isDark = useColorScheme() === 'dark'
+
   const date = entry.createdAt.toLocaleDateString(undefined, {
     weekday: 'short',
     month: 'short',
@@ -131,28 +139,37 @@ function EntryRow({ entry, onPress }: EntryRowProps): React.JSX.Element {
 
   const moodColor = entry.mood != null ? MOOD_COLORS[entry.mood] : null
   const moodEmoji = entry.mood != null ? MOOD_EMOJIS[entry.mood] : null
+  const accentColor = moodColor ?? (isDark ? '#26253A' : '#EDEAF5')
 
   return (
     <Pressable
-      className="mx-4 mb-3 overflow-hidden rounded-2xl bg-surface active:opacity-70"
+      className="mx-4 mb-3 overflow-hidden rounded-2xl bg-surface active:opacity-70 dark:bg-dark-surface"
       onPress={onPress}
     >
       <View className="flex-row">
         {/* Coloured left accent bar */}
-        <View className="w-1 rounded-l-2xl" style={{ backgroundColor: moodColor ?? '#EDEAF5' }} />
+        <View className="w-1 rounded-l-2xl" style={{ backgroundColor: accentColor }} />
         <View className="flex-1 px-4 py-4">
           <View className="flex-row items-start justify-between">
-            <Text className="flex-1 text-base font-semibold text-text-primary" numberOfLines={1}>
+            <Text
+              className="flex-1 text-base font-semibold text-text-primary dark:text-dark-text-primary"
+              numberOfLines={1}
+            >
               {entry.title.length > 0 ? entry.title : 'Untitled'}
             </Text>
             {moodEmoji != null && <Text className="ml-2 text-lg">{moodEmoji}</Text>}
           </View>
           {entry.body.length > 0 && (
-            <Text className="mt-1 text-sm text-text-secondary" numberOfLines={2}>
+            <Text
+              className="mt-1 text-sm text-text-secondary dark:text-dark-text-secondary"
+              numberOfLines={2}
+            >
               {entry.body}
             </Text>
           )}
-          <Text className="mt-2 text-xs text-text-secondary">{date}</Text>
+          <Text className="mt-2 text-xs text-text-secondary dark:text-dark-text-secondary">
+            {date}
+          </Text>
         </View>
       </View>
     </Pressable>
@@ -180,12 +197,14 @@ export function JournalListScreen({ navigation }: Props): React.JSX.Element {
   }, [database])
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-bg">
+    <SafeAreaView edges={['top']} className="flex-1 bg-bg dark:bg-dark-bg">
       {/* Header */}
       <View className="flex-row items-center justify-between px-5 pb-2 pt-5">
         <View>
-          <Text className="text-2xl font-bold text-text-primary">Journal</Text>
-          <Text className="text-xs text-text-secondary">
+          <Text className="text-2xl font-bold text-text-primary dark:text-dark-text-primary">
+            Journal
+          </Text>
+          <Text className="text-xs text-text-secondary dark:text-dark-text-secondary">
             {new Date().toLocaleDateString(undefined, {
               weekday: 'long',
               month: 'long',
@@ -209,8 +228,12 @@ export function JournalListScreen({ navigation }: Props): React.JSX.Element {
       {entries.length === 0 ? (
         <View className="flex-1 items-center justify-center">
           <Text className="text-3xl">📝</Text>
-          <Text className="mt-2 text-base font-medium text-text-secondary">No entries yet</Text>
-          <Text className="mt-1 text-sm text-text-secondary">Tap + to write your first entry</Text>
+          <Text className="mt-2 text-base font-medium text-text-secondary dark:text-dark-text-secondary">
+            No entries yet
+          </Text>
+          <Text className="mt-1 text-sm text-text-secondary dark:text-dark-text-secondary">
+            Tap + to write your first entry
+          </Text>
         </View>
       ) : (
         <FlatList

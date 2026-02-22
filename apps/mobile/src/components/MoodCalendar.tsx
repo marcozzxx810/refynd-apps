@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react'
-import { Pressable, Text, View } from 'react-native'
+import { Pressable, Text, useColorScheme, View } from 'react-native'
 
 import type { MoodValue } from '@refynd/core'
 
@@ -83,6 +83,10 @@ type Props = {
 }
 
 export function MoodCalendar({ moodByDate }: Props): React.JSX.Element {
+  const isDark = useColorScheme() === 'dark'
+  const emptyBg = isDark ? '#26253A' : '#EDEAF5'
+  const todayBorder = '#5B4FCF'
+
   const today = new Date()
   const [year, setYear] = useState(today.getFullYear())
   const [month, setMonth] = useState(today.getMonth())
@@ -110,23 +114,23 @@ export function MoodCalendar({ moodByDate }: Props): React.JSX.Element {
   }
 
   return (
-    <View className="rounded-2xl bg-surface px-4 pb-4 pt-3">
+    <View className="rounded-2xl bg-surface px-4 pb-4 pt-3 dark:bg-dark-surface">
       {/* Month navigation */}
       <View className="mb-3 flex-row items-center justify-between">
         <Pressable
           onPress={prevMonth}
           className="h-8 w-8 items-center justify-center rounded-full active:opacity-60"
         >
-          <Text className="text-xl text-text-secondary">‹</Text>
+          <Text className="text-xl text-text-secondary dark:text-dark-text-secondary">‹</Text>
         </Pressable>
-        <Text className="text-base font-semibold text-text-primary">
+        <Text className="text-base font-semibold text-text-primary dark:text-dark-text-primary">
           {MONTH_NAMES[month]} {year}
         </Text>
         <Pressable
           onPress={nextMonth}
           className="h-8 w-8 items-center justify-center rounded-full active:opacity-60"
         >
-          <Text className="text-xl text-text-secondary">›</Text>
+          <Text className="text-xl text-text-secondary dark:text-dark-text-secondary">›</Text>
         </Pressable>
       </View>
 
@@ -134,7 +138,9 @@ export function MoodCalendar({ moodByDate }: Props): React.JSX.Element {
       <View className="mb-1 flex-row">
         {WEEKDAY_LABELS.map((label) => (
           <View key={label} className="flex-1 items-center">
-            <Text className="text-xs font-medium text-text-secondary">{label}</Text>
+            <Text className="text-xs font-medium text-text-secondary dark:text-dark-text-secondary">
+              {label}
+            </Text>
           </View>
         ))}
       </View>
@@ -144,7 +150,7 @@ export function MoodCalendar({ moodByDate }: Props): React.JSX.Element {
         {days.map((day, idx) => {
           const isToday = day.date === todayStr
           const hasMood = day.mood !== null
-          const bg = hasMood ? MOOD_COLORS[day.mood as MoodValue] : '#EDEAF5'
+          const bg = hasMood ? MOOD_COLORS[day.mood as MoodValue] : emptyBg
 
           return (
             <View key={idx} className="items-center" style={{ width: `${100 / 7}%`, padding: 2 }}>
@@ -152,15 +158,19 @@ export function MoodCalendar({ moodByDate }: Props): React.JSX.Element {
                 <View
                   className="aspect-square w-full items-center justify-center rounded-lg"
                   style={{
-                    backgroundColor: hasMood ? bg + '55' : '#EDEAF5',
+                    backgroundColor: hasMood ? bg + '55' : emptyBg,
                     borderWidth: isToday ? 2 : 0,
-                    borderColor: isToday ? '#5B4FCF' : 'transparent',
+                    borderColor: isToday ? todayBorder : 'transparent',
                   }}
                 >
                   <Text
                     className="text-xs"
                     style={{
-                      color: hasMood ? MOOD_COLORS[day.mood as MoodValue] : '#807A99',
+                      color: hasMood
+                        ? MOOD_COLORS[day.mood as MoodValue]
+                        : isDark
+                          ? '#4A4860'
+                          : '#807A99',
                       fontWeight: isToday ? '700' : '400',
                     }}
                   >
@@ -180,7 +190,7 @@ export function MoodCalendar({ moodByDate }: Props): React.JSX.Element {
         {([1, 2, 3, 4, 5] as MoodValue[]).map((v) => (
           <View key={v} className="flex-row items-center gap-1">
             <View className="h-3 w-3 rounded-full" style={{ backgroundColor: MOOD_COLORS[v] }} />
-            <Text className="text-xs text-text-secondary">
+            <Text className="text-xs text-text-secondary dark:text-dark-text-secondary">
               {v === 1
                 ? 'Low'
                 : v === 2

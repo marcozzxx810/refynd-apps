@@ -1,5 +1,5 @@
 import React from 'react'
-import { Pressable, Text, View } from 'react-native'
+import { Pressable, Text, useColorScheme, View } from 'react-native'
 
 import type { MoodValue } from '@refynd/core'
 
@@ -24,6 +24,10 @@ type Props = {
 }
 
 export function MoodPicker({ selected, onSelect }: Props): React.JSX.Element {
+  const colorScheme = useColorScheme()
+  const isDark = colorScheme === 'dark'
+  const unselectedLabelColor = isDark ? '#6B6980' : '#807A99'
+
   return (
     <View className="flex-row items-end justify-between px-2">
       {MOOD_OPTIONS.map((opt) => {
@@ -55,7 +59,7 @@ export function MoodPicker({ selected, onSelect }: Props): React.JSX.Element {
             <Text
               className="mt-1 text-xs"
               style={{
-                color: isSelected ? opt.activeColor : '#807A99',
+                color: isSelected ? opt.activeColor : unselectedLabelColor,
                 fontWeight: isSelected ? '600' : '400',
               }}
             >

@@ -63,17 +63,21 @@ export function HomeScreen(_props: Props): React.JSX.Element {
   }, [])
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-bg">
+    <SafeAreaView edges={['top']} className="flex-1 bg-bg dark:bg-dark-bg">
       <ScrollView contentContainerClassName="pb-10" showsVerticalScrollIndicator={false}>
         {/* Header */}
         <View className="px-5 pb-2 pt-5">
-          <Text className="text-2xl font-bold text-text-primary">{greeting}</Text>
-          <Text className="mt-0.5 text-sm text-text-secondary">Here's how your month is going</Text>
+          <Text className="text-2xl font-bold text-text-primary dark:text-dark-text-primary">
+            {greeting}
+          </Text>
+          <Text className="mt-0.5 text-sm text-text-secondary dark:text-dark-text-secondary">
+            Here's how your month is going
+          </Text>
         </View>
 
         {/* Mood Calendar */}
         <View className="mt-4 px-4">
-          <Text className="mb-2 text-xs font-semibold uppercase tracking-widest text-text-secondary">
+          <Text className="mb-2 text-xs font-semibold uppercase tracking-widest text-text-secondary dark:text-dark-text-secondary">
             Mood this month
           </Text>
           <MoodCalendar moodByDate={moodByDate} />
@@ -81,13 +85,13 @@ export function HomeScreen(_props: Props): React.JSX.Element {
 
         {/* Habits */}
         <View className="mt-6 px-4">
-          <Text className="mb-2 text-xs font-semibold uppercase tracking-widest text-text-secondary">
+          <Text className="mb-2 text-xs font-semibold uppercase tracking-widest text-text-secondary dark:text-dark-text-secondary">
             Today's habits
           </Text>
 
           {activeHabits.length === 0 ? (
-            <View className="rounded-2xl bg-surface px-4 py-6">
-              <Text className="text-center text-sm text-text-secondary">
+            <View className="rounded-2xl bg-surface px-4 py-6 dark:bg-dark-surface">
+              <Text className="text-center text-sm text-text-secondary dark:text-dark-text-secondary">
                 No habits yet. Add up to {MAX_HABITS} in the Habits tab.
               </Text>
             </View>

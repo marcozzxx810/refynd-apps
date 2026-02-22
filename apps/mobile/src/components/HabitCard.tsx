@@ -1,5 +1,5 @@
 import React from 'react'
-import { Pressable, Text, View } from 'react-native'
+import { Pressable, Text, useColorScheme, View } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 
 type Props = {
@@ -10,8 +10,11 @@ type Props = {
 }
 
 export function HabitCard({ name, isCompletedToday, streak, onToggle }: Props): React.JSX.Element {
+  const isDark = useColorScheme() === 'dark'
+  const borderColor = isCompletedToday ? '#5B4FCF' : isDark ? '#2E2C3D' : '#E4E2EF'
+
   return (
-    <View className="mb-3 flex-row items-center rounded-2xl bg-surface px-4 py-4">
+    <View className="mb-3 flex-row items-center rounded-2xl bg-surface px-4 py-4 dark:bg-dark-surface">
       {/* Checkbox */}
       <Pressable
         onPress={onToggle}
@@ -25,7 +28,7 @@ export function HabitCard({ name, isCompletedToday, streak, onToggle }: Props): 
           style={{
             backgroundColor: isCompletedToday ? '#5B4FCF' : 'transparent',
             borderWidth: 2,
-            borderColor: isCompletedToday ? '#5B4FCF' : '#E4E2EF',
+            borderColor,
           }}
         >
           {isCompletedToday && <Ionicons name="checkmark" size={16} color="#FFFFFF" />}
@@ -34,7 +37,7 @@ export function HabitCard({ name, isCompletedToday, streak, onToggle }: Props): 
 
       {/* Habit name */}
       <Text
-        className="flex-1 text-base text-text-primary"
+        className="flex-1 text-base text-text-primary dark:text-dark-text-primary"
         style={{ fontWeight: isCompletedToday ? '600' : '400' }}
         numberOfLines={1}
       >
@@ -43,7 +46,10 @@ export function HabitCard({ name, isCompletedToday, streak, onToggle }: Props): 
 
       {/* Streak badge */}
       {streak > 0 && (
-        <View className="ml-3 flex-row items-center gap-1 rounded-full bg-muted px-3 py-1">
+        <View
+          className="ml-3 flex-row items-center gap-1 rounded-full px-3 py-1"
+          style={{ backgroundColor: isDark ? '#26253A' : '#EDEAF5' }}
+        >
           <Text style={{ fontSize: 13 }}>🔥</Text>
           <Text className="text-xs font-semibold text-primary">{streak}</Text>
         </View>

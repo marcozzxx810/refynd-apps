@@ -1,4 +1,5 @@
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
+import { useTheme } from '@react-navigation/native'
 import { Ionicons } from '@expo/vector-icons'
 import React from 'react'
 
@@ -21,13 +22,15 @@ const TAB_ICONS: Record<keyof TabParamList, { active: IoniconsName; inactive: Io
 }
 
 export function TabNavigator(): React.JSX.Element {
+  const { colors } = useTheme()
+
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
         headerShown: false,
         tabBarActiveTintColor: '#5B4FCF',
-        tabBarInactiveTintColor: '#807A99',
-        tabBarStyle: { backgroundColor: '#FFFFFF' },
+        tabBarInactiveTintColor: colors.text,
+        tabBarStyle: { backgroundColor: colors.card, borderTopColor: colors.border },
         tabBarIcon: ({ focused, color, size }) => {
           const icons = TAB_ICONS[route.name]
           const iconName = focused ? icons.active : icons.inactive
