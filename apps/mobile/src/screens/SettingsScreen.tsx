@@ -1,5 +1,5 @@
 import { useHabitStore, useJournalStore, useMoodStore, usePreferencesStore } from '@refynd/core'
-import type { Theme } from '@refynd/core'
+import type { AppLanguage, Theme } from '@refynd/core'
 import Constants from 'expo-constants'
 import React, { useCallback, useRef, useState } from 'react'
 import {
@@ -16,6 +16,8 @@ import {
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
+import { useTranslation } from '../i18n'
+import i18n from '../i18n'
 import type { TabScreenProps } from '../navigation/types'
 import {
   cancelJournalReminder,
@@ -109,6 +111,7 @@ function TimePickerModal({
   onSave,
   onCancel,
 }: TimePickerModalProps): React.JSX.Element {
+  const { t } = useTranslation()
   const isDark = useColorScheme() === 'dark'
   const [value, setValue] = useState(initialValue)
   const inputRef = useRef<TextInput>(null)
@@ -123,14 +126,14 @@ function TimePickerModal({
   function handleSave(): void {
     const time = value.trim()
     if (!/^\d{1,2}:\d{2}$/.test(time)) {
-      Alert.alert('Invalid time', 'Please enter a time in HH:MM format.')
+      Alert.alert(t('common.invalid_time_title'), t('common.invalid_time_format'))
       return
     }
     const parts = time.split(':')
     const h = parseInt(parts[0] ?? '', 10)
     const m = parseInt(parts[1] ?? '', 10)
     if (isNaN(h) || isNaN(m) || h > 23 || m > 59) {
-      Alert.alert('Invalid time', 'Hour must be 0–23 and minute must be 0–59.')
+      Alert.alert(t('common.invalid_time_title'), t('common.invalid_time_range'))
       return
     }
     onSave(`${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`)
@@ -174,10 +177,10 @@ function TimePickerModal({
           }}
         >
           <Text style={{ fontSize: 17, fontWeight: '600', color: textColor, marginBottom: 6 }}>
-            Reminder time
+            {t('settings.time_picker_title')}
           </Text>
           <Text style={{ fontSize: 13, color: mutedColor, marginBottom: 16 }}>
-            Enter time in HH:MM format (24-hour)
+            {t('settings.time_picker_subtitle')}
           </Text>
 
           <TextInput
@@ -214,14 +217,16 @@ function TimePickerModal({
               onPress={onCancel}
               style={{ flex: 1, alignItems: 'center', paddingVertical: 14 }}
             >
-              <Text style={{ fontSize: 16, color: mutedColor }}>Cancel</Text>
+              <Text style={{ fontSize: 16, color: mutedColor }}>{t('common.cancel')}</Text>
             </Pressable>
             <View style={{ width: 1, backgroundColor: borderColor }} />
             <Pressable
               onPress={handleSave}
               style={{ flex: 1, alignItems: 'center', paddingVertical: 14 }}
             >
-              <Text style={{ fontSize: 16, fontWeight: '600', color: '#5B4FCF' }}>Save</Text>
+              <Text style={{ fontSize: 16, fontWeight: '600', color: '#5B4FCF' }}>
+                {t('common.save')}
+              </Text>
             </Pressable>
           </View>
         </View>
@@ -233,10 +238,13 @@ function TimePickerModal({
 // ─── Main screen ──────────────────────────────────────────────────────────────
 
 export function SettingsScreen(_props: Props): React.JSX.Element {
+  const { t } = useTranslation()
+
   // Preferences
   const preferences = usePreferencesStore((s) => s.preferences)
   const setTheme = usePreferencesStore((s) => s.setTheme)
   const setNotificationTime = usePreferencesStore((s) => s.setNotificationTime)
+  const setLanguage = usePreferencesStore((s) => s.setLanguage)
   const resetPreferences = usePreferencesStore((s) => s.resetPreferences)
 
   // Data stores — raw state + actions for full reset (never return new functions from selectors)
@@ -270,54 +278,70 @@ export function SettingsScreen(_props: Props): React.JSX.Element {
   // ── Appearance ──────────────────────────────────────────────────────────────
 
   const themeLabel: Record<Theme, string> = {
-    light: 'Light',
-    dark: 'Dark',
-    system: 'System',
+    light: t('settings.theme_light'),
+    dark: t('settings.theme_dark'),
+    system: t('settings.theme_system'),
   }
 
   const handleAppearance = useCallback((): void => {
-    Alert.alert('Appearance', 'Choose a theme', [
-      {
-        text: 'Light',
-        onPress: () => setTheme('light'),
-      },
-      {
-        text: 'Dark',
-        onPress: () => setTheme('dark'),
-      },
-      {
-        text: 'System',
-        onPress: () => setTheme('system'),
-      },
-      { text: 'Cancel', style: 'cancel' },
+    Alert.alert(t('settings.appearance_alert_title'), t('settings.appearance_alert_body'), [
+      { text: t('settings.theme_light'), onPress: () => setTheme('light') },
+      { text: t('settings.theme_dark'), onPress: () => setTheme('dark') },
+      { text: t('settings.theme_system'), onPress: () => setTheme('system') },
+      { text: t('common.cancel'), style: 'cancel' },
     ])
-  }, [setTheme])
+  }, [setTheme, t])
+
+  // ── Language ─────────────────────────────────────────────────────────────────
+
+  const languageLabel: Record<AppLanguage, string> = {
+    en: t('settings.language_english'),
+    'zh-HK': t('settings.language_zh_hk'),
+  }
+
+  const currentLanguage: AppLanguage = preferences.language ?? 'en'
+
+  const handleLanguage = useCallback((): void => {
+    Alert.alert(t('settings.language_alert_title'), t('settings.language_alert_body'), [
+      {
+        text: t('settings.language_english'),
+        onPress: () => {
+          setLanguage('en')
+          void i18n.changeLanguage('en')
+        },
+      },
+      {
+        text: t('settings.language_zh_hk'),
+        onPress: () => {
+          setLanguage('zh-HK')
+          void i18n.changeLanguage('zh-HK')
+        },
+      },
+      { text: t('common.cancel'), style: 'cancel' },
+    ])
+  }, [setLanguage, t])
 
   // ── Notifications ───────────────────────────────────────────────────────────
 
   const [timePickerVisible, setTimePickerVisible] = useState(false)
 
   const handleNotifications = useCallback((): void => {
-    Alert.alert(
-      'Daily Journal Reminder',
-      'Set a daily time to be reminded to write in your journal, or turn it off.',
-      [
-        {
-          text: 'Turn Off',
-          style: 'destructive',
-          onPress: () => {
-            setNotificationTime(undefined)
-            void cancelJournalReminder()
-          },
+    Alert.alert(t('settings.notifications_alert_title'), t('settings.notifications_alert_body'), [
+      {
+        text: t('settings.notifications_turn_off'),
+        style: 'destructive',
+        onPress: () => {
+          setNotificationTime(undefined)
+          void cancelJournalReminder()
         },
-        {
-          text: 'Set Time',
-          onPress: () => setTimePickerVisible(true),
-        },
-        { text: 'Cancel', style: 'cancel' },
-      ],
-    )
-  }, [setNotificationTime])
+      },
+      {
+        text: t('settings.notifications_set_time'),
+        onPress: () => setTimePickerVisible(true),
+      },
+      { text: t('common.cancel'), style: 'cancel' },
+    ])
+  }, [setNotificationTime, t])
 
   const handleTimeSave = useCallback(
     (normalised: string): void => {
@@ -325,8 +349,8 @@ export function SettingsScreen(_props: Props): React.JSX.Element {
       void requestNotificationPermission().then((granted) => {
         if (!granted) {
           Alert.alert(
-            'Permission required',
-            'Please enable notifications in your device Settings to use this feature.',
+            t('common.permission_required_title'),
+            t('settings.notifications_permission_body'),
           )
           return
         }
@@ -334,43 +358,37 @@ export function SettingsScreen(_props: Props): React.JSX.Element {
         void scheduleJournalReminder(normalised)
       })
     },
-    [setNotificationTime],
+    [setNotificationTime, t],
   )
 
   // ── Export data ─────────────────────────────────────────────────────────────
 
   const handleExport = useCallback((): void => {
-    Alert.alert(
-      'Export Data',
-      'Data export coming soon. Your data will be exported as a JSON file.',
-      [{ text: 'OK' }],
-    )
-  }, [])
+    Alert.alert(t('settings.export_alert_title'), t('settings.export_alert_body'), [
+      { text: t('common.ok') },
+    ])
+  }, [t])
 
   // ── Reset everything ────────────────────────────────────────────────────────
 
   const handleReset = useCallback((): void => {
-    Alert.alert(
-      'Reset Everything',
-      'This will permanently delete all your habits, journal entries, mood logs, and preferences. This cannot be undone.',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Reset',
-          style: 'destructive',
-          onPress: () => {
-            deleteAllMood()
-            deleteAllJournal()
-            clearCompletions()
-            resetHabits()
-            resetPreferences()
-            // RootNavigator reacts to onboardingComplete: false declaratively —
-            // no manual navigation call needed.
-          },
+    Alert.alert(t('settings.reset_alert_title'), t('settings.reset_alert_body'), [
+      { text: t('common.cancel'), style: 'cancel' },
+      {
+        text: t('settings.reset_everything'),
+        style: 'destructive',
+        onPress: () => {
+          deleteAllMood()
+          deleteAllJournal()
+          clearCompletions()
+          resetHabits()
+          resetPreferences()
+          // RootNavigator reacts to onboardingComplete: false declaratively —
+          // no manual navigation call needed.
         },
-      ],
-    )
-  }, [deleteAllMood, deleteAllJournal, clearCompletions, resetHabits, resetPreferences])
+      },
+    ])
+  }, [deleteAllMood, deleteAllJournal, clearCompletions, resetHabits, resetPreferences, t])
 
   // ── App version ─────────────────────────────────────────────────────────────
 
@@ -387,48 +405,51 @@ export function SettingsScreen(_props: Props): React.JSX.Element {
         {/* Header */}
         <View className="px-5 pb-2 pt-5">
           <Text className="text-2xl font-bold text-text-primary dark:text-dark-text-primary">
-            Settings
+            {t('settings.screen_title')}
           </Text>
         </View>
 
         {/* ── Preferences ── */}
-        <SectionHeader title="Preferences" />
+        <SectionHeader title={t('settings.section_preferences')} />
         <View className="mx-5 overflow-hidden rounded-2xl bg-surface dark:bg-dark-surface">
           <SettingRow
-            label="Appearance"
+            label={t('settings.appearance')}
             value={themeLabel[preferences.theme]}
             onPress={handleAppearance}
           />
           <RowDivider />
           <SettingRow
-            label="Notifications"
-            value={preferences.notificationTime ?? 'Off'}
+            label={t('settings.notifications')}
+            value={preferences.notificationTime ?? t('common.off')}
             onPress={handleNotifications}
           />
           <RowDivider />
-          {/* Language — placeholder, tap is intentional no-op */}
-          <SettingRow label="Language" value="English" />
+          <SettingRow
+            label={t('settings.language')}
+            value={languageLabel[currentLanguage]}
+            onPress={handleLanguage}
+          />
         </View>
 
         {/* ── Data ── */}
-        <SectionHeader title="Data" />
+        <SectionHeader title={t('settings.section_data')} />
         <View className="mx-5 overflow-hidden rounded-2xl bg-surface dark:bg-dark-surface">
-          <SettingRow label="Export Data" onPress={handleExport} />
+          <SettingRow label={t('settings.export_data')} onPress={handleExport} />
         </View>
 
         {/* ── Danger Zone ── */}
-        <SectionHeader title="Danger Zone" />
+        <SectionHeader title={t('settings.section_danger')} />
         <View className="mx-5 overflow-hidden rounded-2xl bg-surface dark:bg-dark-surface">
-          <SettingRow label="Reset Everything" destructive onPress={handleReset} />
+          <SettingRow label={t('settings.reset_everything')} destructive onPress={handleReset} />
         </View>
 
         {/* ── About ── */}
-        <SectionHeader title="About" />
+        <SectionHeader title={t('settings.section_about')} />
         <View className="mx-5 overflow-hidden rounded-2xl bg-surface dark:bg-dark-surface">
-          <SettingRow label="App Version" value={`v${appVersion}`} />
+          <SettingRow label={t('settings.app_version')} value={`v${appVersion}`} />
           <RowDivider />
           <SettingRow
-            label="Privacy Policy"
+            label={t('settings.privacy_policy')}
             onPress={() => {
               /* TODO: open browser */
             }}

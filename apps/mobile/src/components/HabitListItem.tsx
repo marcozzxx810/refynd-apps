@@ -2,6 +2,8 @@ import { Ionicons } from '@expo/vector-icons'
 import React, { useRef, useState } from 'react'
 import { Animated, Pressable, Text, useColorScheme, View } from 'react-native'
 
+import { useTranslation } from '../i18n'
+
 type Props = {
   name: string
   isCompletedToday: boolean
@@ -21,6 +23,7 @@ export function HabitListItem({
   onHistory,
   onArchive,
 }: Props): React.JSX.Element {
+  const { t } = useTranslation()
   const isDark = useColorScheme() === 'dark'
   const [expanded, setExpanded] = useState(false)
   const heightAnim = useRef(new Animated.Value(0)).current
@@ -63,7 +66,7 @@ export function HabitListItem({
       <Pressable
         onLongPress={toggleActions}
         delayLongPress={400}
-        accessibilityHint="Long press to see actions"
+        accessibilityHint={t('habits.accessibility_long_press')}
         className="flex-row items-center px-4 py-4 active:opacity-80"
       >
         {/* Checkbox */}
@@ -71,7 +74,12 @@ export function HabitListItem({
           onPress={onToggle}
           accessibilityRole="checkbox"
           accessibilityState={{ checked: isCompletedToday }}
-          accessibilityLabel={`Mark ${name} as ${isCompletedToday ? 'incomplete' : 'complete'}`}
+          accessibilityLabel={t('habits.accessibility_toggle', {
+            name,
+            state: isCompletedToday
+              ? t('habits.accessibility_toggle_incomplete')
+              : t('habits.accessibility_toggle_complete'),
+          })}
           className="mr-4 active:opacity-70"
           hitSlop={8}
         >
@@ -124,15 +132,17 @@ export function HabitListItem({
           style={{ borderTopWidth: 1, borderColor: actionBorderColor, height: 44 }}
         >
           <Pressable onPress={handleEdit} className="mr-5 active:opacity-70">
-            <Text className="text-sm font-semibold text-primary">Edit</Text>
+            <Text className="text-sm font-semibold text-primary">{t('habits.action_edit')}</Text>
           </Pressable>
           <Pressable onPress={handleHistory} className="mr-5 active:opacity-70">
             <Text className="text-sm font-semibold text-text-secondary dark:text-dark-text-secondary">
-              History
+              {t('habits.action_history')}
             </Text>
           </Pressable>
           <Pressable onPress={handleArchive} className="active:opacity-70">
-            <Text className="text-sm font-semibold text-destructive">Archive</Text>
+            <Text className="text-sm font-semibold text-destructive">
+              {t('habits.action_archive')}
+            </Text>
           </Pressable>
         </View>
       </Animated.View>

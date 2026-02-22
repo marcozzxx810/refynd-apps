@@ -2,7 +2,7 @@ import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
 
 import { Theme } from '../types/models'
-import type { UserPreferences } from '../types/models'
+import type { AppLanguage, UserPreferences } from '../types/models'
 
 // ─── Storage adapter interface (injected by the app layer) ────────────────────
 
@@ -36,6 +36,7 @@ type PreferencesStore = {
   setTheme: (theme: UserPreferences['theme']) => void
   setSelectedValues: (values: string[]) => void
   setNotificationTime: (time: string | undefined) => void
+  setLanguage: (language: AppLanguage) => void
   resetPreferences: () => void
 }
 
@@ -62,6 +63,11 @@ export const usePreferencesStore = create<PreferencesStore>()(
       setNotificationTime: (time) =>
         set((state) => ({
           preferences: { ...state.preferences, notificationTime: time },
+        })),
+
+      setLanguage: (language) =>
+        set((state) => ({
+          preferences: { ...state.preferences, language },
         })),
 
       resetPreferences: () => set({ preferences: DEFAULT_PREFERENCES }),

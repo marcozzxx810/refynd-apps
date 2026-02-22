@@ -2,6 +2,8 @@ import React from 'react'
 import { Pressable, Text, useColorScheme, View } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 
+import { useTranslation } from '../i18n'
+
 type Props = {
   name: string
   isCompletedToday: boolean
@@ -10,6 +12,7 @@ type Props = {
 }
 
 export function HabitCard({ name, isCompletedToday, streak, onToggle }: Props): React.JSX.Element {
+  const { t } = useTranslation()
   const isDark = useColorScheme() === 'dark'
   const borderColor = isCompletedToday ? '#5B4FCF' : isDark ? '#2E2C3D' : '#E4E2EF'
 
@@ -20,7 +23,12 @@ export function HabitCard({ name, isCompletedToday, streak, onToggle }: Props): 
         onPress={onToggle}
         accessibilityRole="checkbox"
         accessibilityState={{ checked: isCompletedToday }}
-        accessibilityLabel={`Mark ${name} as ${isCompletedToday ? 'incomplete' : 'complete'}`}
+        accessibilityLabel={t('habits.accessibility_toggle', {
+          name,
+          state: isCompletedToday
+            ? t('habits.accessibility_toggle_incomplete')
+            : t('habits.accessibility_toggle_complete'),
+        })}
         className="mr-4 active:opacity-70"
       >
         <View

@@ -7,6 +7,7 @@ import type { MoodValue } from '@refynd/core'
 import { useDatabase } from '../db/DatabaseProvider'
 import JournalEntry from '../db/model'
 import { useMoodByDate } from '../hooks/useMoodByDate'
+import { useTranslation } from '../i18n'
 import type { JournalStackScreenProps } from '../navigation/types'
 
 type Props = JournalStackScreenProps<'JournalList'>
@@ -47,6 +48,7 @@ type MoodStripProps = {
 }
 
 function MoodStrip({ moodByDate }: MoodStripProps): React.JSX.Element {
+  const { t } = useTranslation()
   const isDark = useColorScheme() === 'dark'
   const emptyBg = isDark ? '#26253A' : '#EDEAF5'
   const emptyDotColor = isDark ? '#4A4860' : '#C4BFD9'
@@ -110,12 +112,12 @@ function MoodStrip({ moodByDate }: MoodStripProps): React.JSX.Element {
   return (
     <View className="mx-4 mb-3 rounded-2xl bg-surface px-4 pb-4 pt-3 dark:bg-dark-surface">
       <Text className="mb-3 text-sm font-semibold text-text-primary dark:text-dark-text-primary">
-        Last 14 days
+        {t('journal.mood_strip_title')}
       </Text>
       <View className="flex-row justify-between">{row1.map(renderDay)}</View>
       <View className="mt-2 flex-row justify-between">{row2.map(renderDay)}</View>
       <Text className="mt-2 text-xs text-text-secondary dark:text-dark-text-secondary">
-        Mood is logged when you write an entry
+        {t('journal.mood_strip_note')}
       </Text>
     </View>
   )
@@ -129,6 +131,7 @@ type EntryRowProps = {
 }
 
 function EntryRow({ entry, onPress }: EntryRowProps): React.JSX.Element {
+  const { t } = useTranslation()
   const isDark = useColorScheme() === 'dark'
 
   const date = entry.createdAt.toLocaleDateString(undefined, {
@@ -155,7 +158,7 @@ function EntryRow({ entry, onPress }: EntryRowProps): React.JSX.Element {
               className="flex-1 text-base font-semibold text-text-primary dark:text-dark-text-primary"
               numberOfLines={1}
             >
-              {entry.title.length > 0 ? entry.title : 'Untitled'}
+              {entry.title.length > 0 ? entry.title : t('journal.untitled')}
             </Text>
             {moodEmoji != null && <Text className="ml-2 text-lg">{moodEmoji}</Text>}
           </View>
@@ -179,6 +182,7 @@ function EntryRow({ entry, onPress }: EntryRowProps): React.JSX.Element {
 // ─── Screen ───────────────────────────────────────────────────────────────────
 
 export function JournalListScreen({ navigation }: Props): React.JSX.Element {
+  const { t } = useTranslation()
   const database = useDatabase()
   const [entries, setEntries] = useState<JournalEntry[]>([])
   const moodByDate = useMoodByDate()
@@ -202,7 +206,7 @@ export function JournalListScreen({ navigation }: Props): React.JSX.Element {
       <View className="flex-row items-center justify-between px-5 pb-2 pt-5">
         <View>
           <Text className="text-2xl font-bold text-text-primary dark:text-dark-text-primary">
-            Journal
+            {t('journal.screen_title')}
           </Text>
           <Text className="text-xs text-text-secondary dark:text-dark-text-secondary">
             {new Date().toLocaleDateString(undefined, {
@@ -215,7 +219,7 @@ export function JournalListScreen({ navigation }: Props): React.JSX.Element {
         <Pressable
           className="h-10 w-10 items-center justify-center rounded-full bg-primary active:opacity-70"
           onPress={() => navigation.navigate('NewJournalEntry')}
-          accessibilityLabel="New journal entry"
+          accessibilityLabel={t('journal.new_entry_accessibility')}
         >
           <Text className="text-2xl font-light text-white">+</Text>
         </Pressable>
@@ -229,10 +233,10 @@ export function JournalListScreen({ navigation }: Props): React.JSX.Element {
         <View className="flex-1 items-center justify-center">
           <Text className="text-3xl">📝</Text>
           <Text className="mt-2 text-base font-medium text-text-secondary dark:text-dark-text-secondary">
-            No entries yet
+            {t('journal.empty_title')}
           </Text>
           <Text className="mt-1 text-sm text-text-secondary dark:text-dark-text-secondary">
-            Tap + to write your first entry
+            {t('journal.empty_subtitle')}
           </Text>
         </View>
       ) : (

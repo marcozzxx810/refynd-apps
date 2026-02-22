@@ -10,9 +10,11 @@ export type {
   Theme,
   Prompt,
   UserPreferences,
+  AppLanguage,
 } from './models'
 export {
   HabitFrequency as HabitFrequencyValues,
   MoodValue as MoodValues,
   Theme as ThemeValues,
+  AppLanguage as AppLanguageValues,
 } from './models'

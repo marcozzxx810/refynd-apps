@@ -7,6 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { HabitFormSheet } from '../components/HabitFormSheet'
 import { HabitHistorySheet } from '../components/HabitHistorySheet'
 import { HabitListItem } from '../components/HabitListItem'
+import { useTranslation } from '../i18n'
 import { cancelHabitReminder, scheduleHabitReminder } from '../notifications'
 import type { TabScreenProps } from '../navigation/types'
 
@@ -18,6 +19,7 @@ function todayStr(): string {
 }
 
 export function HabitsScreen(_props: Props): React.JSX.Element {
+  const { t } = useTranslation()
   const habits = useHabitStore((s) => s.habits)
   const completions = useHabitStore((s) => s.completions)
   const addHabit = useHabitStore((s) => s.addHabit)
@@ -131,19 +133,19 @@ export function HabitsScreen(_props: Props): React.JSX.Element {
       <View className="flex-row items-center justify-between px-5 pb-2 pt-5">
         <View>
           <Text className="text-2xl font-bold text-text-primary dark:text-dark-text-primary">
-            My Habits
+            {t('habits.screen_title')}
           </Text>
           <Text className="mt-0.5 text-xs text-text-secondary dark:text-dark-text-secondary">
             {atLimit
-              ? `${MAX_HABITS} of ${MAX_HABITS} active — limit reached`
-              : `${activeHabits.length} of ${MAX_HABITS} active`}
+              ? t('habits.count_limit_reached', { max: MAX_HABITS })
+              : t('habits.count_active', { count: activeHabits.length, max: MAX_HABITS })}
           </Text>
         </View>
 
         <Pressable
           onPress={handleOpenAdd}
           disabled={atLimit}
-          accessibilityLabel="Add new habit"
+          accessibilityLabel={t('habits.add_accessibility')}
           accessibilityRole="button"
           className="h-10 w-10 items-center justify-center rounded-full bg-primary active:opacity-70"
           style={{ opacity: atLimit ? 0.4 : 1 }}
@@ -163,7 +165,7 @@ export function HabitsScreen(_props: Props): React.JSX.Element {
         ListEmptyComponent={
           <View className="mt-4 rounded-2xl bg-surface px-4 py-8 dark:bg-dark-surface">
             <Text className="text-center text-sm text-text-secondary dark:text-dark-text-secondary">
-              No habits yet.{'\n'}Tap + to add your first habit (up to {MAX_HABITS}).
+              {t('habits.empty_state', { max: MAX_HABITS })}
             </Text>
           </View>
         }

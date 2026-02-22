@@ -10,8 +10,7 @@ import { Alert, Pressable, Switch, Text, useColorScheme, View } from 'react-nati
 import type { BottomSheetBackdropProps } from '@gorhom/bottom-sheet'
 
 import { requestNotificationPermission } from '../notifications'
-
-const DAY_LABELS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'] as const
+import { useTranslation } from '../i18n'
 
 type Props = {
   visible: boolean
@@ -26,6 +25,7 @@ export function HabitFormSheet({
   onSave,
   onClose,
 }: Props): React.JSX.Element {
+  const { t } = useTranslation()
   const sheetRef = useRef<BottomSheet>(null)
   const colorScheme = useColorScheme()
   const isDark = colorScheme === 'dark'
@@ -91,6 +91,8 @@ export function HabitFormSheet({
     return true
   }, [name, frequency, selectedDays])
 
+  const dayLabels = t('calendar.weekdays', { returnObjects: true }) as string[]
+
   function toggleDay(dayIndex: number): void {
     setSelectedDays((prev) =>
       prev.includes(dayIndex) ? prev.filter((d) => d !== dayIndex) : [...prev, dayIndex],
@@ -112,11 +114,9 @@ export function HabitFormSheet({
     if (granted) {
       setReminderEnabled(true)
     } else {
-      Alert.alert(
-        'Permission required',
-        'Refynd needs notification permission to send habit reminders. Please enable it in your device Settings.',
-        [{ text: 'OK' }],
-      )
+      Alert.alert(t('common.permission_required_title'), t('habits.permission_alert_body'), [
+        { text: t('common.ok') },
+      ])
     }
   }
 
@@ -194,15 +194,15 @@ export function HabitFormSheet({
             marginBottom: 24,
           }}
         >
-          {editingHabit ? 'Edit Habit' : 'New Habit'}
+          {editingHabit ? t('habits.form_title_edit') : t('habits.form_title_add')}
         </Text>
 
         {/* Name */}
-        <Text style={labelStyle}>Habit name</Text>
+        <Text style={labelStyle}>{t('habits.field_name')}</Text>
         <BottomSheetTextInput
           value={name}
           onChangeText={setName}
-          placeholder="e.g. Morning run"
+          placeholder={t('habits.name_placeholder')}
           placeholderTextColor={colors.placeholder}
           maxLength={50}
           returnKeyType="next"
@@ -210,11 +210,11 @@ export function HabitFormSheet({
         />
 
         {/* Description */}
-        <Text style={[labelStyle, { marginTop: 16 }]}>Description (optional)</Text>
+        <Text style={[labelStyle, { marginTop: 16 }]}>{t('habits.field_description')}</Text>
         <BottomSheetTextInput
           value={description}
           onChangeText={setDescription}
-          placeholder="Optional note…"
+          placeholder={t('habits.description_placeholder')}
           placeholderTextColor={colors.placeholder}
           maxLength={150}
           multiline
@@ -223,7 +223,7 @@ export function HabitFormSheet({
         />
 
         {/* Frequency toggle */}
-        <Text style={[labelStyle, { marginTop: 20 }]}>Frequency</Text>
+        <Text style={[labelStyle, { marginTop: 20 }]}>{t('habits.field_frequency')}</Text>
         <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
           {(
             [HabitFrequencyValues.Daily, HabitFrequencyValues.SpecificDays] as HabitFrequency[]
@@ -248,7 +248,9 @@ export function HabitFormSheet({
                     color: active ? '#FFFFFF' : colors.chipInactiveText,
                   }}
                 >
-                  {f === HabitFrequencyValues.Daily ? 'Daily' : 'Specific Days'}
+                  {f === HabitFrequencyValues.Daily
+                    ? t('habits.freq_daily')
+                    : t('habits.freq_specific_days')}
                 </Text>
               </Pressable>
             )
@@ -258,9 +260,9 @@ export function HabitFormSheet({
         {/* Day picker */}
         {frequency === HabitFrequencyValues.SpecificDays && (
           <View style={{ marginTop: 16 }}>
-            <Text style={labelStyle}>Select days</Text>
+            <Text style={labelStyle}>{t('habits.select_days')}</Text>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 8 }}>
-              {DAY_LABELS.map((label, idx) => {
+              {dayLabels.map((label: string, idx: number) => {
                 const active = selectedDays.includes(idx)
                 return (
                   <Pressable
@@ -290,7 +292,7 @@ export function HabitFormSheet({
             </View>
             {selectedDays.length === 0 && (
               <Text style={{ fontSize: 12, color: colors.error, marginTop: 6 }}>
-                Select at least one day
+                {t('habits.select_days_error')}
               </Text>
             )}
           </View>
@@ -306,9 +308,9 @@ export function HabitFormSheet({
           }}
         >
           <View>
-            <Text style={labelStyle}>Reminder</Text>
+            <Text style={labelStyle}>{t('habits.reminder_section')}</Text>
             <Text style={{ fontSize: 12, color: colors.labelText, marginTop: 2 }}>
-              Requires notification permissions
+              {t('habits.reminder_permission_note')}
             </Text>
           </View>
           <Switch
@@ -321,18 +323,18 @@ export function HabitFormSheet({
 
         {reminderEnabled && (
           <View style={{ marginTop: 12 }}>
-            <Text style={labelStyle}>Time</Text>
+            <Text style={labelStyle}>{t('habits.reminder_time_label')}</Text>
             <BottomSheetTextInput
               value={reminderTime}
               onChangeText={setReminderTime}
-              placeholder="08:00"
+              placeholder={t('habits.reminder_placeholder')}
               placeholderTextColor={colors.placeholder}
               keyboardType="numbers-and-punctuation"
               maxLength={5}
               style={inputStyle}
             />
             <Text style={{ fontSize: 12, color: colors.labelText, marginTop: 4 }}>
-              Format: HH:MM (24-hour)
+              {t('habits.reminder_time_hint')}
             </Text>
           </View>
         )}
@@ -351,7 +353,7 @@ export function HabitFormSheet({
           }}
         >
           <Text style={{ fontSize: 16, fontWeight: '600', color: '#FFFFFF' }}>
-            {editingHabit ? 'Save Changes' : 'Add Habit'}
+            {editingHabit ? t('habits.save_changes') : t('habits.add_habit')}
           </Text>
         </Pressable>
       </BottomSheetScrollView>

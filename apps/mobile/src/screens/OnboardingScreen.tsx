@@ -14,6 +14,7 @@ import {
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
+import { useTranslation } from '../i18n'
 import type { RootStackScreenProps } from '../navigation/types'
 import { requestNotificationPermission, scheduleJournalReminder } from '../notifications'
 
@@ -26,17 +27,17 @@ const { width: SCREEN_WIDTH } = Dimensions.get('window')
 // ─── Step 1 — Welcome ─────────────────────────────────────────────────────────
 
 function WelcomeStep({ onNext }: { onNext: () => void }): React.JSX.Element {
+  const { t } = useTranslation()
   return (
     <View style={{ width: SCREEN_WIDTH }} className="flex-1 items-center justify-center px-8">
       <View className="mb-6 h-20 w-20 items-center justify-center rounded-3xl bg-primary">
         <Text className="text-4xl">✦</Text>
       </View>
       <Text className="text-center text-3xl font-bold text-text-primary dark:text-dark-text-primary">
-        Welcome to Refynd
+        {t('onboarding.welcome_title')}
       </Text>
       <Text className="mt-3 text-center text-base leading-relaxed text-text-secondary dark:text-dark-text-secondary">
-        Your personal space for building habits, journaling your thoughts, and tracking your mood —
-        all private, all on-device.
+        {t('onboarding.welcome_subtitle')}
       </Text>
 
       <TouchableOpacity
@@ -44,7 +45,7 @@ function WelcomeStep({ onNext }: { onNext: () => void }): React.JSX.Element {
         onPress={onNext}
         activeOpacity={0.8}
       >
-        <Text className="text-base font-semibold text-white">Get Started</Text>
+        <Text className="text-base font-semibold text-white">{t('onboarding.get_started')}</Text>
       </TouchableOpacity>
     </View>
   )
@@ -59,6 +60,7 @@ function NotificationsStep({
   onEnable: (time: string) => void
   onSkip: () => void
 }): React.JSX.Element {
+  const { t } = useTranslation()
   const isDark = useColorScheme() === 'dark'
   const [timeValue, setTimeValue] = useState('08:00')
   const inputRef = useRef<TextInput>(null)
@@ -71,14 +73,14 @@ function NotificationsStep({
   function handleEnable(): void {
     const time = timeValue.trim()
     if (!/^\d{1,2}:\d{2}$/.test(time)) {
-      Alert.alert('Invalid time', 'Please enter a time in HH:MM format (e.g. 08:00).')
+      Alert.alert(t('common.invalid_time_title'), t('onboarding.invalid_time_format'))
       return
     }
     const parts = time.split(':')
     const h = parseInt(parts[0] ?? '', 10)
     const m = parseInt(parts[1] ?? '', 10)
     if (isNaN(h) || isNaN(m) || h > 23 || m > 59) {
-      Alert.alert('Invalid time', 'Hour must be 0–23 and minute must be 0–59.')
+      Alert.alert(t('common.invalid_time_title'), t('common.invalid_time_range'))
       return
     }
     const normalised = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`
@@ -96,23 +98,22 @@ function NotificationsStep({
         </View>
 
         <Text className="text-center text-3xl font-bold text-text-primary dark:text-dark-text-primary">
-          Daily Reminder
+          {t('onboarding.reminder_title')}
         </Text>
         <Text className="mt-3 text-center text-base leading-relaxed text-text-secondary dark:text-dark-text-secondary">
-          Set a daily time to be reminded to write in your journal. You can always change this later
-          in Settings.
+          {t('onboarding.reminder_subtitle')}
         </Text>
 
         {/* Time input */}
         <View className="mt-8 w-full">
           <Text className="mb-2 text-sm font-medium text-text-secondary dark:text-dark-text-secondary">
-            Reminder time (HH:MM, 24-hour)
+            {t('onboarding.reminder_input_label')}
           </Text>
           <TextInput
             ref={inputRef}
             value={timeValue}
             onChangeText={setTimeValue}
-            placeholder="08:00"
+            placeholder={t('onboarding.reminder_placeholder')}
             placeholderTextColor={mutedColor}
             keyboardType="numbers-and-punctuation"
             maxLength={5}
@@ -140,13 +141,15 @@ function NotificationsStep({
           onPress={handleEnable}
           activeOpacity={0.8}
         >
-          <Text className="text-base font-semibold text-white">Enable &amp; Continue</Text>
+          <Text className="text-base font-semibold text-white">
+            {t('onboarding.enable_continue')}
+          </Text>
         </TouchableOpacity>
 
         {/* Skip */}
         <TouchableOpacity className="mt-4 w-full items-center py-3" onPress={onSkip}>
           <Text className="text-base text-text-secondary dark:text-dark-text-secondary">
-            Skip for now
+            {t('onboarding.skip')}
           </Text>
         </TouchableOpacity>
       </View>
@@ -163,6 +166,7 @@ function ReadyStep({
   notificationEnabled: boolean
   onFinish: () => void
 }): React.JSX.Element {
+  const { t } = useTranslation()
   return (
     <View style={{ width: SCREEN_WIDTH }} className="flex-1 items-center justify-center px-8">
       <View className="mb-6 h-20 w-20 items-center justify-center rounded-3xl bg-green-100 dark:bg-green-900/40">
@@ -170,12 +174,12 @@ function ReadyStep({
       </View>
 
       <Text className="text-center text-3xl font-bold text-text-primary dark:text-dark-text-primary">
-        You're all set!
+        {t('onboarding.ready_title')}
       </Text>
       <Text className="mt-3 text-center text-base leading-relaxed text-text-secondary dark:text-dark-text-secondary">
         {notificationEnabled
-          ? 'Your daily reminder is on. Start by logging your mood or writing your first journal entry.'
-          : 'You can enable a daily journal reminder any time from Settings. Start by logging your mood or writing your first entry.'}
+          ? t('onboarding.ready_subtitle_with_notification')
+          : t('onboarding.ready_subtitle_without_notification')}
       </Text>
 
       <TouchableOpacity
@@ -183,7 +187,7 @@ function ReadyStep({
         onPress={onFinish}
         activeOpacity={0.8}
       >
-        <Text className="text-base font-semibold text-white">Open Refynd</Text>
+        <Text className="text-base font-semibold text-white">{t('onboarding.open_app')}</Text>
       </TouchableOpacity>
     </View>
   )
@@ -212,6 +216,7 @@ function StepDots({ total, current }: { total: number; current: number }): React
 // ─── Main screen ──────────────────────────────────────────────────────────────
 
 export function OnboardingScreen(_props: Props): React.JSX.Element {
+  const { t } = useTranslation()
   const setOnboardingComplete = usePreferencesStore((s) => s.setOnboardingComplete)
   const setNotificationTime = usePreferencesStore((s) => s.setNotificationTime)
 
@@ -231,10 +236,7 @@ export function OnboardingScreen(_props: Props): React.JSX.Element {
   function handleEnableNotification(time: string): void {
     void requestNotificationPermission().then((granted) => {
       if (!granted) {
-        Alert.alert(
-          'Permission required',
-          'Please enable notifications in your device Settings to use reminders.',
-        )
+        Alert.alert(t('common.permission_required_title'), t('onboarding.permission_required'))
         // Still advance — user can set it later from Settings
         goToStep(2)
         return

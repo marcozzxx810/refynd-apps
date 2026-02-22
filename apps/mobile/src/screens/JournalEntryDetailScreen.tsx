@@ -12,11 +12,13 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { useDatabase } from '../db/DatabaseProvider'
 import JournalEntry from '../db/model'
+import { useTranslation } from '../i18n'
 import type { JournalStackScreenProps } from '../navigation/types'
 
 type Props = JournalStackScreenProps<'JournalEntryDetail'>
 
 export function JournalEntryDetailScreen({ route, navigation }: Props): React.JSX.Element {
+  const { t } = useTranslation()
   const { entryId } = route.params
   const database = useDatabase()
   const colorScheme = useColorScheme()
@@ -43,10 +45,10 @@ export function JournalEntryDetailScreen({ route, navigation }: Props): React.JS
   }, [database, entryId])
 
   async function handleDelete(): Promise<void> {
-    Alert.alert('Delete Entry', 'Are you sure you want to delete this entry?', [
-      { text: 'Cancel', style: 'cancel' },
+    Alert.alert(t('journal.delete_confirm_title'), t('journal.delete_confirm_body'), [
+      { text: t('common.cancel'), style: 'cancel' },
       {
-        text: 'Delete',
+        text: t('common.delete'),
         style: 'destructive',
         onPress: async () => {
           if (entry) {
@@ -64,7 +66,7 @@ export function JournalEntryDetailScreen({ route, navigation }: Props): React.JS
     return (
       <View className="flex-1 items-center justify-center bg-bg dark:bg-dark-bg">
         <Text className="text-base text-text-secondary dark:text-dark-text-secondary">
-          Entry not found.
+          {t('journal.entry_not_found')}
         </Text>
       </View>
     )
@@ -92,7 +94,7 @@ export function JournalEntryDetailScreen({ route, navigation }: Props): React.JS
           {formattedDate}
         </Text>
         <Text className="mt-2 text-2xl font-bold text-text-primary dark:text-dark-text-primary">
-          {entry.title.length > 0 ? entry.title : 'Untitled'}
+          {entry.title.length > 0 ? entry.title : t('journal.untitled')}
         </Text>
         <Text className="mt-4 text-base leading-relaxed text-text-primary dark:text-dark-text-primary">
           {entry.body}
@@ -104,7 +106,7 @@ export function JournalEntryDetailScreen({ route, navigation }: Props): React.JS
           className="items-center rounded-2xl bg-destructive py-3 active:opacity-70"
           onPress={handleDelete}
         >
-          <Text className="text-base font-semibold text-white">Delete Entry</Text>
+          <Text className="text-base font-semibold text-white">{t('journal.delete_entry')}</Text>
         </Pressable>
       </View>
     </SafeAreaView>

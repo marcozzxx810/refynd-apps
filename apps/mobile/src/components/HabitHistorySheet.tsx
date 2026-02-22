@@ -4,6 +4,8 @@ import type { HabitCompletion } from '@refynd/core'
 import React, { useCallback, useEffect, useMemo, useRef } from 'react'
 import { ScrollView, Text, useColorScheme, View } from 'react-native'
 
+import { useTranslation } from '../i18n'
+
 /** Number of past weeks to show in the heatmap (including the current week). */
 const WEEKS_TO_SHOW = 12
 const DAYS_PER_WEEK = 7
@@ -67,8 +69,6 @@ function buildGrid(today: string): string[][] {
   return weeks
 }
 
-const DAY_INITIALS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'] as const
-
 export function HabitHistorySheet({
   visible,
   habitName,
@@ -76,6 +76,7 @@ export function HabitHistorySheet({
   completions,
   onClose,
 }: Props): React.JSX.Element {
+  const { t } = useTranslation()
   const sheetRef = useRef<BottomSheet>(null)
   const heatmapScrollRef = useRef<ScrollView>(null)
   const colorScheme = useColorScheme()
@@ -111,6 +112,19 @@ export function HabitHistorySheet({
     const allTime = completions.length
     return { completed7, completed30, allTime }
   }, [completionSet, completions.length])
+
+  // i18n-derived labels (Mon-first order for heatmap rows)
+  const weekdaysFull = t('calendar.weekdays', { returnObjects: true }) as string[]
+  // weekdays from translation is Sun-indexed [0]=Sun…[6]=Sat; heatmap rows are Mon-first
+  const dayInitials = [
+    weekdaysFull[1],
+    weekdaysFull[2],
+    weekdaysFull[3],
+    weekdaysFull[4],
+    weekdaysFull[5],
+    weekdaysFull[6],
+    weekdaysFull[0],
+  ]
 
   useEffect(() => {
     if (visible) {
@@ -167,7 +181,7 @@ export function HabitHistorySheet({
             >
               <Text style={{ fontSize: 14 }}>🔥</Text>
               <Text style={{ fontSize: 13, fontWeight: '600', color: colors.streakBadgeText }}>
-                {streak} day streak
+                {t('habits.history_streak', { count: streak })}
               </Text>
             </View>
           )}
@@ -185,7 +199,7 @@ export function HabitHistorySheet({
             paddingHorizontal: 20,
           }}
         >
-          Last {WEEKS_TO_SHOW} weeks
+          {t('habits.history_last_weeks', { count: WEEKS_TO_SHOW })}
         </Text>
 
         {/* Heatmap */}
@@ -199,7 +213,7 @@ export function HabitHistorySheet({
           <View style={{ marginRight: 6 }}>
             {/* spacer for month label row */}
             <View style={{ height: 18, marginBottom: 4 }} />
-            {DAY_INITIALS.map((label, i) => (
+            {dayInitials.map((label: string, i: number) => (
               <View
                 key={i}
                 style={{
@@ -296,7 +310,9 @@ export function HabitHistorySheet({
               backgroundColor: colors.cellCompleted,
             }}
           />
-          <Text style={{ fontSize: 11, color: colors.mutedText }}>Completed</Text>
+          <Text style={{ fontSize: 11, color: colors.mutedText }}>
+            {t('habits.history_completed')}
+          </Text>
           <View
             style={{
               width: 12,
@@ -306,7 +322,9 @@ export function HabitHistorySheet({
               marginLeft: 8,
             }}
           />
-          <Text style={{ fontSize: 11, color: colors.mutedText }}>Missed</Text>
+          <Text style={{ fontSize: 11, color: colors.mutedText }}>
+            {t('habits.history_missed')}
+          </Text>
         </View>
 
         {/* Stats */}
@@ -321,9 +339,9 @@ export function HabitHistorySheet({
           }}
         >
           {[
-            { label: 'Last 7 days', value: `${stats.completed7} / 7` },
-            { label: 'Last 30 days', value: `${stats.completed30} / 30` },
-            { label: 'All time', value: String(stats.allTime) },
+            { label: t('habits.history_last_7'), value: `${stats.completed7} / 7` },
+            { label: t('habits.history_last_30'), value: `${stats.completed30} / 30` },
+            { label: t('habits.history_all_time'), value: String(stats.allTime) },
           ].map((stat, idx, arr) => (
             <View
               key={stat.label}

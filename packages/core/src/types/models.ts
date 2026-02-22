@@ -67,9 +67,17 @@ export type Prompt = {
   category: string
 }
 
+export const AppLanguage = {
+  En: 'en',
+  ZhHK: 'zh-HK',
+} as const
+
+export type AppLanguage = (typeof AppLanguage)[keyof typeof AppLanguage]
+
 export type UserPreferences = {
   onboardingComplete: boolean
   theme: Theme
   selectedValues: string[]
   notificationTime?: string
+  language?: AppLanguage
 }

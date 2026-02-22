@@ -10,6 +10,8 @@ import { Appearance, useColorScheme } from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 
 import { DatabaseProvider } from './src/db/DatabaseProvider'
+import { detectDeviceLanguage, initI18n } from './src/i18n'
+import i18n from './src/i18n'
 import { RootNavigator } from './src/navigation/RootNavigator'
 import { setupNotificationChannel } from './src/notifications'
 
@@ -30,15 +32,29 @@ initPreferencesStorage({
   removeItem: (key) => AsyncStorage.removeItem(key),
 })
 
+// i18n is initialised synchronously here without a persisted preference yet.
+// AppShell will call i18n.changeLanguage() once the store hydrates.
+initI18n()
+
 // ─── Inner component: has access to the store after providers mount ────────────
 
 function AppShell(): React.JSX.Element {
   const theme = usePreferencesStore((s) => s.preferences.theme)
+  const language = usePreferencesStore((s) => s.preferences.language)
 
   // Set up the Android notification channel once on mount
   useEffect(() => {
     void setupNotificationChannel()
   }, [])
+
+  // Sync the active i18n language whenever the stored preference changes.
+  // Falls back to device locale if no preference is stored yet.
+  useEffect(() => {
+    const target = language ?? detectDeviceLanguage()
+    if (i18n.language !== target) {
+      void i18n.changeLanguage(target)
+    }
+  }, [language])
 
   // Apply the stored theme to the OS-level color scheme so NativeWind,
   // NavigationContainer, and StatusBar all respond correctly.

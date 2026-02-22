@@ -3,6 +3,8 @@ import { Pressable, Text, useColorScheme, View } from 'react-native'
 
 import type { MoodValue } from '@refynd/core'
 
+import { useTranslation } from '../i18n'
+
 // ─── Mood colour map ──────────────────────────────────────────────────────────
 
 const MOOD_COLORS: Record<MoodValue, string> = {
@@ -20,23 +22,6 @@ function toYMD(year: number, month: number, day: number): string {
   const dd = String(day).padStart(2, '0')
   return `${year}-${mm}-${dd}`
 }
-
-const WEEKDAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
-
-const MONTH_NAMES = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
-]
 
 type CalendarDay = {
   date: string
@@ -83,9 +68,13 @@ type Props = {
 }
 
 export function MoodCalendar({ moodByDate }: Props): React.JSX.Element {
+  const { t } = useTranslation()
   const isDark = useColorScheme() === 'dark'
   const emptyBg = isDark ? '#26253A' : '#EDEAF5'
   const todayBorder = '#5B4FCF'
+
+  const monthNames = t('calendar.months', { returnObjects: true }) as string[]
+  const weekdayLabels = t('calendar.weekdays', { returnObjects: true }) as string[]
 
   const today = new Date()
   const [year, setYear] = useState(today.getFullYear())
@@ -124,7 +113,7 @@ export function MoodCalendar({ moodByDate }: Props): React.JSX.Element {
           <Text className="text-xl text-text-secondary dark:text-dark-text-secondary">‹</Text>
         </Pressable>
         <Text className="text-base font-semibold text-text-primary dark:text-dark-text-primary">
-          {MONTH_NAMES[month]} {year}
+          {monthNames[month]} {year}
         </Text>
         <Pressable
           onPress={nextMonth}
@@ -136,7 +125,7 @@ export function MoodCalendar({ moodByDate }: Props): React.JSX.Element {
 
       {/* Weekday header */}
       <View className="mb-1 flex-row">
-        {WEEKDAY_LABELS.map((label) => (
+        {weekdayLabels.map((label: string) => (
           <View key={label} className="flex-1 items-center">
             <Text className="text-xs font-medium text-text-secondary dark:text-dark-text-secondary">
               {label}
@@ -192,14 +181,14 @@ export function MoodCalendar({ moodByDate }: Props): React.JSX.Element {
             <View className="h-3 w-3 rounded-full" style={{ backgroundColor: MOOD_COLORS[v] }} />
             <Text className="text-xs text-text-secondary dark:text-dark-text-secondary">
               {v === 1
-                ? 'Low'
+                ? t('mood.low')
                 : v === 2
-                  ? 'Neutral'
+                  ? t('mood.neutral')
                   : v === 3
-                    ? 'Good'
+                    ? t('mood.good')
                     : v === 4
-                      ? 'Great'
-                      : 'Excellent'}
+                      ? t('mood.great')
+                      : t('mood.excellent')}
             </Text>
           </View>
         ))}
