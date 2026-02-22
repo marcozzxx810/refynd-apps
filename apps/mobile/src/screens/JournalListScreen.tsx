@@ -1,13 +1,12 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import { FlatList, Pressable, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
-import { useMoodStore } from '@refynd/core'
 import type { MoodValue } from '@refynd/core'
 
 import { useDatabase } from '../db/DatabaseProvider'
 import JournalEntry from '../db/model'
-import { MoodPicker } from '../components/MoodPicker'
+import { useMoodByDate } from '../hooks/useMoodByDate'
 import type { JournalStackScreenProps } from '../navigation/types'
 
 type Props = JournalStackScreenProps<'JournalList'>
@@ -30,8 +29,90 @@ const MOOD_COLORS: Record<number, string> = {
   5: '#5B4FCF',
 }
 
+function toLocalDateStr(date: Date): string {
+  const y = date.getFullYear()
+  const m = String(date.getMonth() + 1).padStart(2, '0')
+  const d = String(date.getDate()).padStart(2, '0')
+  return `${y}-${m}-${d}`
+}
+
 function todayStr(): string {
-  return new Date().toISOString().slice(0, 10)
+  return toLocalDateStr(new Date())
+}
+
+// ─── 14-day mood strip ────────────────────────────────────────────────────────
+
+type MoodStripProps = {
+  moodByDate: Map<string, MoodValue>
+}
+
+function MoodStrip({ moodByDate }: MoodStripProps): React.JSX.Element {
+  const days = useMemo(() => {
+    const result: Array<{ dateStr: string; label: string; mood: MoodValue | null }> = []
+    const today = new Date()
+    for (let i = 13; i >= 0; i--) {
+      const d = new Date(today)
+      d.setDate(today.getDate() - i)
+      const dateStr = toLocalDateStr(d)
+      result.push({
+        dateStr,
+        label: d.toLocaleDateString(undefined, { weekday: 'narrow' }),
+        mood: moodByDate.get(dateStr) ?? null,
+      })
+    }
+    return result
+  }, [moodByDate])
+
+  const today = todayStr()
+  const row1 = days.slice(0, 7)
+  const row2 = days.slice(7, 14)
+
+  const renderDay = ({ dateStr, label, mood }: (typeof days)[number]): React.JSX.Element => {
+    const isToday = dateStr === today
+    const color = mood != null ? MOOD_COLORS[mood] : null
+    const emoji = mood != null ? MOOD_EMOJIS[mood] : null
+
+    return (
+      <View key={dateStr} className="flex-1 items-center">
+        {/* Circle */}
+        <View
+          className="h-9 w-9 items-center justify-center rounded-full"
+          style={{
+            backgroundColor: color != null ? color + '33' : '#EDEAF5',
+            borderWidth: isToday ? 2 : 0,
+            borderColor: isToday ? '#5B4FCF' : 'transparent',
+          }}
+        >
+          {emoji != null ? (
+            <Text style={{ fontSize: 16 }}>{emoji}</Text>
+          ) : (
+            <View className="h-2 w-2 rounded-full" style={{ backgroundColor: '#C4BFD9' }} />
+          )}
+        </View>
+        {/* Day label */}
+        <Text
+          className="mt-1 text-xs"
+          style={{
+            color: isToday ? '#5B4FCF' : '#807A99',
+            fontWeight: isToday ? '700' : '400',
+          }}
+        >
+          {label}
+        </Text>
+      </View>
+    )
+  }
+
+  return (
+    <View className="mx-4 mb-3 rounded-2xl bg-surface px-4 pb-4 pt-3">
+      <Text className="mb-3 text-sm font-semibold text-text-primary">Last 14 days</Text>
+      <View className="flex-row justify-between">{row1.map(renderDay)}</View>
+      <View className="mt-2 flex-row justify-between">{row2.map(renderDay)}</View>
+      <Text className="mt-2 text-xs text-text-secondary">
+        Mood is logged when you write an entry
+      </Text>
+    </View>
+  )
 }
 
 // ─── Entry card ───────────────────────────────────────────────────────────────
@@ -56,8 +137,8 @@ function EntryRow({ entry, onPress }: EntryRowProps): React.JSX.Element {
       className="mx-4 mb-3 overflow-hidden rounded-2xl bg-surface active:opacity-70"
       onPress={onPress}
     >
-      {/* Coloured left accent bar */}
       <View className="flex-row">
+        {/* Coloured left accent bar */}
         <View className="w-1 rounded-l-2xl" style={{ backgroundColor: moodColor ?? '#EDEAF5' }} />
         <View className="flex-1 px-4 py-4">
           <View className="flex-row items-start justify-between">
@@ -83,18 +164,7 @@ function EntryRow({ entry, onPress }: EntryRowProps): React.JSX.Element {
 export function JournalListScreen({ navigation }: Props): React.JSX.Element {
   const database = useDatabase()
   const [entries, setEntries] = useState<JournalEntry[]>([])
-
-  const logs = useMoodStore((s) => s.logs)
-  const addLog = useMoodStore((s) => s.addLog)
-  const updateLog = useMoodStore((s) => s.updateLog)
-  const getLogForDate = useMoodStore((s) => s.getLogForDate)
-
-  const today = todayStr()
-
-  const todayMood = useMemo(() => {
-    const log = getLogForDate(today)
-    return log?.value ?? null
-  }, [logs, today, getLogForDate])
+  const moodByDate = useMoodByDate()
 
   useEffect(() => {
     const subscription = database.collections
@@ -108,23 +178,6 @@ export function JournalListScreen({ navigation }: Props): React.JSX.Element {
 
     return () => subscription.unsubscribe()
   }, [database])
-
-  const handleMoodSelect = useCallback(
-    (value: MoodValue) => {
-      const existing = getLogForDate(today)
-      if (existing) {
-        updateLog(existing.id, { value })
-      } else {
-        addLog({
-          id: `mood-${today}-${Date.now()}`,
-          date: today,
-          value,
-          createdAt: Date.now(),
-        })
-      }
-    },
-    [today, getLogForDate, addLog, updateLog],
-  )
 
   return (
     <SafeAreaView edges={['top']} className="flex-1 bg-bg">
@@ -149,13 +202,8 @@ export function JournalListScreen({ navigation }: Props): React.JSX.Element {
         </Pressable>
       </View>
 
-      {/* Today's mood picker */}
-      <View className="mx-4 mb-3 rounded-2xl bg-surface px-4 pb-4 pt-3">
-        <Text className="mb-3 text-sm font-semibold text-text-primary">
-          How are you feeling today?
-        </Text>
-        <MoodPicker selected={todayMood} onSelect={handleMoodSelect} />
-      </View>
+      {/* 14-day mood strip */}
+      <MoodStrip moodByDate={moodByDate} />
 
       {/* Journal entries */}
       {entries.length === 0 ? (

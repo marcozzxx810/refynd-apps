@@ -2,10 +2,11 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { ScrollView, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
-import { useMoodStore, useHabitStore, MAX_HABITS } from '@refynd/core'
+import { useHabitStore, MAX_HABITS } from '@refynd/core'
 
 import { MoodCalendar } from '../components/MoodCalendar'
 import { HabitCard } from '../components/HabitCard'
+import { useMoodByDate } from '../hooks/useMoodByDate'
 import type { TabScreenProps } from '../navigation/types'
 
 type Props = TabScreenProps<'Home'>
@@ -15,7 +16,7 @@ function todayStr(): string {
 }
 
 export function HomeScreen(_props: Props): React.JSX.Element {
-  const logs = useMoodStore((s) => s.logs)
+  const moodByDate = useMoodByDate()
   const habits = useHabitStore((s) => s.habits)
   const completions = useHabitStore((s) => s.completions)
   const addCompletion = useHabitStore((s) => s.addCompletion)
@@ -28,14 +29,6 @@ export function HomeScreen(_props: Props): React.JSX.Element {
     const id = setInterval(() => setTick((t) => t + 1), 60_000)
     return () => clearInterval(id)
   }, [])
-
-  const moodByDate = useMemo(() => {
-    const map = new Map<string, import('@refynd/core').MoodValue>()
-    for (const log of logs) {
-      map.set(log.date, log.value)
-    }
-    return map
-  }, [logs])
 
   const activeHabits = useMemo(
     () => habits.filter((h) => h.archivedAt === undefined).slice(0, MAX_HABITS),
