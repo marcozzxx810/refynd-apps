@@ -2,6 +2,7 @@ import React from 'react'
 import { Text, View } from 'react-native'
 
 import type { TabScreenProps } from '../navigation/types'
+import {withObservables} from '@nozbe/watermelondb/react';
 
 type Props = TabScreenProps<'Settings'>
 

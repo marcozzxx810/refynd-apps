@@ -5,9 +5,9 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack'
 // ─── Tab Navigator ───────────────────────────────────────────────────────────
 
 export type TabParamList = {
-  Journal: undefined
+  Home: undefined
+  JournalMood: undefined
   Habits: undefined
-  Mood: undefined
   Settings: undefined
 }
 
@@ -40,5 +40,5 @@ export type TabScreenProps<T extends keyof TabParamList> = CompositeScreenProps<
 
 export type JournalStackScreenProps<T extends keyof JournalStackParamList> = CompositeScreenProps<
   NativeStackScreenProps<JournalStackParamList, T>,
-  TabScreenProps<'Journal'>
+  TabScreenProps<'JournalMood'>
 >

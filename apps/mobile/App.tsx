@@ -6,6 +6,7 @@ import { initPreferencesStorage } from '@refynd/core'
 import { StatusBar } from 'expo-status-bar'
 import React from 'react'
 
+import { DatabaseProvider } from './src/db/DatabaseProvider'
 import { RootNavigator } from './src/navigation/RootNavigator'
 
 initPreferencesStorage({
@@ -16,9 +17,11 @@ initPreferencesStorage({
 
 export default function App(): React.JSX.Element {
   return (
-    <NavigationContainer>
-      <StatusBar style="auto" />
-      <RootNavigator />
-    </NavigationContainer>
+    <DatabaseProvider>
+      <NavigationContainer>
+        <StatusBar style="auto" />
+        <RootNavigator />
+      </NavigationContainer>
+    </DatabaseProvider>
   )
 }

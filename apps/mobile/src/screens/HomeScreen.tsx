@@ -1,0 +1,116 @@
+import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import { ScrollView, Text, View } from 'react-native'
+import { SafeAreaView } from 'react-native-safe-area-context'
+
+import { useMoodStore, useHabitStore, MAX_HABITS } from '@refynd/core'
+
+import { MoodCalendar } from '../components/MoodCalendar'
+import { HabitCard } from '../components/HabitCard'
+import type { TabScreenProps } from '../navigation/types'
+
+type Props = TabScreenProps<'Home'>
+
+function todayStr(): string {
+  return new Date().toISOString().slice(0, 10)
+}
+
+export function HomeScreen(_props: Props): React.JSX.Element {
+  const logs = useMoodStore((s) => s.logs)
+  const habits = useHabitStore((s) => s.habits)
+  const completions = useHabitStore((s) => s.completions)
+  const addCompletion = useHabitStore((s) => s.addCompletion)
+  const removeCompletion = useHabitStore((s) => s.removeCompletion)
+  const getStreakForHabit = useHabitStore((s) => s.getStreakForHabit)
+
+  // Force re-render when date changes (streak recalculation)
+  const [, setTick] = useState(0)
+  useEffect(() => {
+    const id = setInterval(() => setTick((t) => t + 1), 60_000)
+    return () => clearInterval(id)
+  }, [])
+
+  const moodByDate = useMemo(() => {
+    const map = new Map<string, import('@refynd/core').MoodValue>()
+    for (const log of logs) {
+      map.set(log.date, log.value)
+    }
+    return map
+  }, [logs])
+
+  const activeHabits = useMemo(
+    () => habits.filter((h) => h.archivedAt === undefined).slice(0, MAX_HABITS),
+    [habits],
+  )
+
+  const today = todayStr()
+
+  const isCompletedToday = useCallback(
+    (habitId: string) => completions.some((c) => c.habitId === habitId && c.date === today),
+    [completions, today],
+  )
+
+  function handleToggle(habitId: string): void {
+    if (isCompletedToday(habitId)) {
+      removeCompletion(habitId, today)
+    } else {
+      addCompletion({
+        id: `${habitId}-${today}`,
+        habitId,
+        date: today,
+        completedAt: Date.now(),
+      })
+    }
+  }
+
+  const greeting = useMemo(() => {
+    const hour = new Date().getHours()
+    if (hour < 12) return 'Good morning'
+    if (hour < 17) return 'Good afternoon'
+    return 'Good evening'
+  }, [])
+
+  return (
+    <SafeAreaView edges={['top']} className="flex-1 bg-bg">
+      <ScrollView contentContainerClassName="pb-10" showsVerticalScrollIndicator={false}>
+        {/* Header */}
+        <View className="px-5 pb-2 pt-5">
+          <Text className="text-2xl font-bold text-text-primary">{greeting}</Text>
+          <Text className="mt-0.5 text-sm text-text-secondary">Here's how your month is going</Text>
+        </View>
+
+        {/* Mood Calendar */}
+        <View className="mt-4 px-4">
+          <Text className="mb-2 text-xs font-semibold uppercase tracking-widest text-text-secondary">
+            Mood this month
+          </Text>
+          <MoodCalendar moodByDate={moodByDate} />
+        </View>
+
+        {/* Habits */}
+        <View className="mt-6 px-4">
+          <Text className="mb-2 text-xs font-semibold uppercase tracking-widest text-text-secondary">
+            Today's habits
+          </Text>
+
+          {activeHabits.length === 0 ? (
+            <View className="rounded-2xl bg-surface px-4 py-6">
+              <Text className="text-center text-sm text-text-secondary">
+                No habits yet. Add up to {MAX_HABITS} in the Habits tab.
+              </Text>
+            </View>
+          ) : (
+            activeHabits.map((habit) => (
+              <HabitCard
+                key={habit.id}
+                name={habit.name}
+                isCompletedToday={isCompletedToday(habit.id)}
+                streak={getStreakForHabit(habit.id)}
+                onToggle={() => handleToggle(habit.id)}
+              />
+            ))
+          )}
+        </View>
+      </ScrollView>
+    </SafeAreaView>
+  )
+}
